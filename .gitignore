@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+.DS_Store
+
+# Private notes, only for me
+interview-guide.html
