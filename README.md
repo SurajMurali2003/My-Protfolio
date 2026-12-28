@@ -2,7 +2,11 @@
 
 Most portfolios are a page you read. Mine is a match you play.
 
+<<<<<<< HEAD
 Scroll, and my 3D player takes the ball from his own half to the goal. Every stage of the run shows a part of my work, and the contact form is the penalty that finishes it. Send me a message and he scores.
+=======
+Scroll, and my 3D player takes the ball from his own half to the goal. Every stage of the run shows a part of my work, and the contact form is the penalty that finishes it. Write me a message, press Shoot and he scores.
+>>>>>>> 3ce5152 (Deply-2)
 
 ![Home page: the player under the stadium lights](docs/home.jpg)
 
@@ -24,7 +28,11 @@ Scroll, and my 3D player takes the ball from his own half to the goal. Every sta
 
 - **Scroll-driven 3D match** that plays forwards and backwards
 - **Aim your shot:** choose a corner in the form or click the goal itself
+<<<<<<< HEAD
 - **Contact form without a backend:** messages arrive in my inbox, and he only scores if the message was sent
+=======
+- **Contact form without a backend:** messages arrive in my inbox, sent in the background while he takes the penalty
+>>>>>>> 3ce5152 (Deply-2)
 - **Match clock and score** that follow your progress from 0' to 90'
 - **Living stadium** with thousands of supporters, banners, flags and sound
 - **Resume download** from the Player info button

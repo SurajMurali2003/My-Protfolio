@@ -293,7 +293,12 @@ function FlightCards() {
 }
 
 function Contact() {
+<<<<<<< HEAD
   const [state, setState] = useState('ready') // ready, sending, shooting, goal, failed
+=======
+  const [state, setState] = useState('ready') // ready, shooting, goal
+  const [mailState, setMailState] = useState('') // sending, sent, failed
+>>>>>>> 3ce5152 (Deply-2)
   const [banner, setBanner] = useState(false)
   const [mail, setMail] = useState('')
   const [replyTo, setReplyTo] = useState('')
@@ -301,7 +306,11 @@ function Contact() {
   const timers = useRef([])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
   const later = (fn, ms) => timers.current.push(setTimeout(fn, ms))
+<<<<<<< HEAD
   const busy = state === 'sending' || state === 'shooting'
+=======
+  const busy = state === 'shooting'
+>>>>>>> 3ce5152 (Deply-2)
 
   const shoot = () => {
     let done = false
@@ -322,12 +331,19 @@ function Contact() {
     } else score()
   }
 
+<<<<<<< HEAD
   // The message is sent first. He only scores if it really went out.
   const send = async (e) => {
+=======
+  // The shot starts straight away. The message is sent in the background,
+  // so a slow or failed email never holds up the goal.
+  const send = (e) => {
+>>>>>>> 3ce5152 (Deply-2)
     e.preventDefault()
     if (busy) return
     const f = Object.fromEntries(new FormData(e.currentTarget))
     document.activeElement?.blur()
+<<<<<<< HEAD
     const id = [f.name, f.email, f.message].join('\n')
     // A second shot with the same message is just for fun, so it is not sent twice.
     if (id !== sent.current) {
@@ -344,6 +360,24 @@ function Contact() {
       setReplyTo(f.email)
     }
     shoot()
+=======
+    shoot()
+
+    const id = [f.name, f.email, f.message].join('\n')
+    if (id === sent.current) return // already sent, or on its way: this shot is just for fun
+    sent.current = id
+    setReplyTo(f.email)
+    setMail(`mailto:${person.email}?subject=${encodeURIComponent(`Message from ${f.name}`)}&body=${encodeURIComponent(`${f.message}\n\n${f.name}\n${f.email}`)}`)
+    setMailState('sending')
+    sendMessage({ name: f.name, email: f.email, message: f.message, honey: f._honey })
+      .then(() => sent.current === id && setMailState('sent'))
+      .catch((error) => {
+        console.warn('Contact form:', error.message)
+        if (sent.current !== id) return
+        sent.current = '' // lets the next shot try again
+        setMailState('failed')
+      })
+>>>>>>> 3ce5152 (Deply-2)
   }
   const again = () => {
     journey.resetShot = true
@@ -375,14 +409,25 @@ function Contact() {
           {state === 'goal' ? (
             <button key="again" type="button" className="button line" onClick={again}>Shoot again</button>
           ) : (
+<<<<<<< HEAD
             <button key="shoot" type="submit" className="button solid" disabled={busy}>{state === 'sending' ? 'Sending' : 'Shoot'}</button>
+=======
+            <button key="shoot" type="submit" className="button solid" disabled={busy}>Shoot</button>
+>>>>>>> 3ce5152 (Deply-2)
           )}
           <PlayerInfo />
         </div>
         <p role="status" className="min-h-6">
+<<<<<<< HEAD
           {state === 'goal' && `Goal! Your message is sent. I’ll reply to ${replyTo}.`}
           {state === 'failed' && (
             <>Your message didn’t send. Try again, or <a className="link" href={mail}>send it from your email app</a>.</>
+=======
+          {((state === 'shooting' && mailState) || (state === 'goal' && mailState === 'sending')) && 'Sending your message.'}
+          {state === 'goal' && mailState === 'sent' && `Goal! Your message is sent. I’ll reply to ${replyTo}.`}
+          {state === 'goal' && mailState === 'failed' && (
+            <>Goal! But your message didn’t send. Shoot again to retry, or <a className="link" href={mail}>send it from your email app</a>.</>
+>>>>>>> 3ce5152 (Deply-2)
           )}
         </p>
       </form>
