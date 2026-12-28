@@ -6,11 +6,7 @@ const ENDPOINT = `https://formsubmit.co/ajax/${person.formTarget}`
 
 export async function sendMessage({ name, email, message, honey }) {
   const stop = new AbortController()
-<<<<<<< HEAD
-  const timer = setTimeout(() => stop.abort(), 20000)
-=======
   const timer = setTimeout(() => stop.abort(), 12000)
->>>>>>> 3ce5152 (Deply-2)
   try {
     const response = await fetch(ENDPOINT, {
       method: 'POST',
