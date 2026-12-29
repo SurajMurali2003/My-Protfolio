@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { phone } from '../lib/journey'
 
 // The pitch: x is width (68), z is length (105). Suraj attacks towards -z.
 export const HALF_W = 34
@@ -97,22 +98,24 @@ export const tackler = { from: v(5.5, -43.5), down: v(1.2, -40), hit: v(-2.75, -
 export const referee = { from: v(-15, -33), at: v(-5.7, -37.5), off: v(5.6, -42.5) }
 
 // One teammate per project: far left, far right, near, then ahead.
-export const passers = [v(-7.8, -16.8), v(5.9, -17.2), v(-2.4, -16), v(1.2, -22.4)]
+// On phones they stand closer together, so everyone and every pass fits on the screen.
+const tight = phone.matches ? 0.5 : 1
+export const passers = [v(-7.8 * tight, -16.8), v(5.9 * tight, -17.2), v(-2.4 * tight, -16), v(1.2, -22.4)]
 // Two opponents trying to cut the passes out.
-export const markers = [v(-5.2, -12.4), v(3.9, -12.6)]
+export const markers = [v(-5.2 * tight, -12.4), v(3.9 * tight, -12.6)]
 // One teammate per skill, backs to the camera.
 export const squad = [v(5.75, -22.6), v(7.05, -22.1), v(8.95, -22.1), v(10.25, -22.6)]
 
 // Camera for each section: what it looks at, distance, height angle, side angle.
-// `wide` pulls it further back on phones.
+// `wide` pulls it further back on phones, `phone` replaces values there.
 export const shots = [
   { look: v(0, 44, 1.5), d: 2.15, el: -0.03, az: 2.78 },
   { look: v(-7, 31, 1.0), d: 5.6, el: 0.07, az: 2.3 },
-  { look: v(3.2, 7.5, 0.7), d: 16, el: 0.24, az: -0.12 },
-  { look: v(-0.4, -16, 0.5), d: 25, el: 0.52, az: 0.12, wide: 1.5 },
-  { look: v(7.75, -22.6, 1.1), d: 9.8, el: 0.13, az: 0.03, wide: 1.25 },
+  { look: v(3.2, 7.5, 0.7), d: 16, el: 0.24, az: -0.12, phone: { look: v(5.5, 9.5, 0.8), d: 11.5 } },
+  { look: v(-0.4, -16, 0.5), d: 25, el: 0.52, az: 0.12, phone: { look: v(-0.5, -16.4, 0.5), d: 27 } },
+  { look: v(7.75, -22.6, 1.1), d: 9.8, el: 0.13, az: 0.03, wide: 1.55 },
   { look: v(-11, -29, 1.25), d: 6.4, el: -0.09, az: 1.9 },
-  { look: v(-0.5, -45, 2.3), d: 18, el: 0.13, az: -0.05 },
+  { look: v(-0.5, -45, 2.3), d: 18, el: 0.13, az: -0.05, phone: { look: v(0, -45, 3.5), d: 26, el: 0.0, az: -0.01 } },
 ]
 // Camera while he runs between two sections.
 export const chase = [

@@ -1,6 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useState } from 'react'
 import Header from './components/Header'
 import Sections from './components/Sections'
+import Welcome from './components/Welcome'
 import { onActive, startJourney } from './lib/journey'
 import { sections } from './data/portfolio'
 
@@ -44,7 +45,7 @@ export default function App() {
 
   return (
     <>
-      <div className="fixed inset-0" aria-hidden="true">
+      <div id="pitch" className="fixed inset-0" aria-hidden="true">
         {has3D && (
           <SceneGuard>
             <Suspense fallback={null}>
@@ -53,11 +54,13 @@ export default function App() {
           </SceneGuard>
         )}
       </div>
+      {has3D && <div className="pitch-front" aria-hidden="true" />}
       {['left', 'right'].map((side) => (
         <div key={side} className={`scrim ${side} ${sections[active].side === side ? 'show' : ''}`} />
       ))}
       <Header active={active} />
       <Sections />
+      <Welcome />
     </>
   )
 }

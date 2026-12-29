@@ -169,7 +169,7 @@ function boards(group, words) {
     strip(take(13), 57, 39, s * 28.5, -Math.PI / 2)
   }
 }
-function stands(group, { crowdSize, banners, signs }) {
+function stands(group, { crowdSize, banners, signs, small }) {
   const concrete = new THREE.MeshStandardMaterial({ color: '#3b3870', roughness: 0.9 })
   const roofMat = new THREE.MeshStandardMaterial({ color: '#232050', roughness: 0.7, side: THREE.DoubleSide })
   const rows = 17
@@ -204,7 +204,7 @@ function stands(group, { crowdSize, banners, signs }) {
     group.add(g)
   }
 
-  return createCrowd(sidesList, { rows, size: crowdSize, rnd, banners, signs })
+  return createCrowd(sidesList, { rows, size: crowdSize, rnd, banners, signs, small })
 }
 
 // Big screen on each end stand.
@@ -283,14 +283,14 @@ function sky(group) {
   group.add(m)
 }
 
-export function createStadium({ words, crowdSize, banners, signs }) {
+export function createStadium({ words, crowdSize, banners, signs, small }) {
   const group = new THREE.Group()
   sky(group)
   pitch(group)
   goal(group, 1)
   const netMesh = goal(group, -1)
   boards(group, words)
-  const crowd = stands(group, { crowdSize, banners, signs })
+  const crowd = stands(group, { crowdSize, banners, signs, small })
   const homeScreen = bigScreen(group, 62)
   const goalScreen = bigScreen(group, -62)
   const glow = glowTexture()

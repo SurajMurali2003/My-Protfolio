@@ -12,6 +12,11 @@ html {
   color: var(--color-chalk);
   font-family: var(--font-sans);
 }
+@media (max-width: 899px) {
+  html {
+    --split: 48svh;
+  }
+}
 html.lenis,
 html.lenis body {
   height: auto;
@@ -98,18 +103,45 @@ section:focus {
   .scrim {
     display: none;
   }
+  /* The match sits in front of the text, with a soft-edged window where the text shows. */
+  #pitch {
+    z-index: 11;
+    pointer-events: none;
+  }
+  #pitch.reading {
+    mask-image: linear-gradient(
+      #000 calc(var(--from) - var(--fade)),
+      transparent var(--from),
+      transparent var(--to),
+      #000 calc(var(--to) + var(--fade))
+    );
+  }
+  /* Stops taps on the match from reaching links hidden underneath it. */
+  .pitch-front {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 12;
+    height: var(--split);
+  }
+  body .abilities,
+  body .flight,
+  body .joiner {
+    z-index: 13;
+  }
+  /* Tabbing to something hidden under the match brings it down into view. */
+  .stop :is(a, button, input, textarea) {
+    scroll-margin: calc(var(--split) + 2.5rem) 0 1.5rem;
+  }
   .stop {
     align-items: flex-end;
-    padding: 50svh 0 0;
+    padding: var(--split) 0 0;
   }
   .stop + .stop {
     margin-top: 70vh;
   }
   .stop > div {
     width: 100%;
-    padding: 2rem 1.25rem 2.5rem;
-    background: rgb(26 23 70 / 0.94);
-    border-top: 2px solid var(--color-sun);
+    padding: 1.25rem 1.25rem 2.5rem;
   }
 }
 
@@ -277,7 +309,7 @@ section:focus {
   .cert-stamp {
     position: absolute;
     right: 0.9rem;
-    top: 0.8rem;
+    bottom: 0.7rem;
     margin: 0;
     font-size: 1rem;
   }
@@ -477,4 +509,38 @@ section:focus {
 .aim input:focus-visible + span {
   outline: 2px solid var(--color-sun);
   outline-offset: 3px;
+}
+
+/* Very small phones: keep the header on one line. Narrow phones: no badge over the certificate names. */
+@media (max-width: 359px) {
+  .clock-time {
+    display: none;
+  }
+}
+@media (max-width: 429px) {
+  .cert-stamp {
+    display: none;
+  }
+}
+
+/* First screen when the browser is holding the sound back */
+.welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: rgb(26 23 70 / 0.82);
+  cursor: pointer;
+  animation: welcome 0.3s both;
+}
+.welcome .button {
+  min-height: 4.25rem;
+  padding: 0 2rem;
+  font-size: clamp(2rem, 5vw, 2.75rem);
+}
+@keyframes welcome {
+  from { opacity: 0; }
 }

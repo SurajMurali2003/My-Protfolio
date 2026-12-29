@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { aimAt, goTo, journey, onAim } from '../lib/journey'
+import { aimAt, goTo, journey, onAim, phone } from '../lib/journey'
 import { sendMessage } from '../lib/sendMessage'
 import { sound } from '../lib/sound'
 import { abilities, about, certifications, education, fallWords, interests, jobs, links, moreSkills, person, player, playerFacts, projects, sections, skills } from '../data/portfolio'
@@ -157,7 +157,8 @@ function Projects() {
     // The project crossing the middle of the screen gets the pass on the pitch.
     const seen = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && (journey.project = Number(e.target.dataset.index))),
-      { rootMargin: '-48% 0px -48% 0px' },
+      // On phones the text is read in the lower half.
+      { rootMargin: phone.matches ? '-68% 0px -28% 0px' : '-48% 0px -48% 0px' },
     )
     list.current.querySelectorAll('li').forEach((li) => seen.observe(li))
     return () => seen.disconnect()
@@ -315,7 +316,8 @@ function Contact() {
       later(() => setBanner(false), 1500)
     }
     setState('shooting')
-    goTo('contact', 0.5)
+    // On phones the goal is already in view above the form.
+    if (!phone.matches) goTo('contact', 0.5)
     if (journey.ready) {
       journey.onGoal = score
       later(() => (journey.shoot = true), 250)

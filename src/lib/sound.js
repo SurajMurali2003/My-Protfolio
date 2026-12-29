@@ -1,12 +1,28 @@
 // Ball and body sounds are generated here. The stadium is in public/sounds.
 let ctx, master, crowdGain, crowdFilter, noiseBuffer
-let on = false
+let wanted = true // what the visitor chose: sound is on until they turn it off
+let on = false // true only while the browser is really playing
+
+const players = new Set() // told when the sound really starts
+
+// Browsers keep a page silent until the first tap, click or key press.
+// Try at once, then again on every touch until it is allowed.
+function wake() {
+  if (!wanted || document.hidden) return
+  if (!ctx) build()
+  if (ctx.state !== 'running') ctx.resume().catch(() => {})
+}
 
 function build() {
   ctx = new (window.AudioContext || window.webkitAudioContext)()
   master = ctx.createGain()
   master.gain.value = 0
   master.connect(ctx.destination)
+  ctx.onstatechange = () => {
+    on = wanted && ctx.state === 'running'
+    if (on) players.forEach((fn) => fn())
+    master.gain.setTargetAtTime(on ? 0.85 : 0, ctx.currentTime, 0.2)
+  }
   noiseBuffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate)
   const d = noiseBuffer.getChannelData(0)
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
@@ -121,12 +137,32 @@ let beat = 0
 let roarUntil = 0
 
 export const sound = {
+  // Called once when the page opens. Returns a clean-up function.
+  start() {
+    // The sound button decides for itself, so a tap on it must not start the sound first.
+    const touch = (e) => !e.target.closest?.('[data-sound]') && wake()
+    // No sound from a tab or phone screen that is not being looked at.
+    const look = () => (document.hidden ? ctx?.suspend() : wake())
+    const gestures = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']
+    gestures.forEach((g) => window.addEventListener(g, touch, { passive: true }))
+    document.addEventListener('visibilitychange', look)
+    wake()
+    return () => {
+      gestures.forEach((g) => window.removeEventListener(g, touch))
+      document.removeEventListener('visibilitychange', look)
+    }
+  },
+  playing: () => ctx?.state === 'running',
+  onPlay(fn) {
+    players.add(fn)
+    return () => players.delete(fn)
+  },
   toggle() {
-    if (!ctx) build()
-    on = !on
-    if (on) ctx.resume()
-    master.gain.setTargetAtTime(on ? 0.85 : 0, ctx.currentTime, 0.2)
-    return on
+    wanted = !wanted
+    wake()
+    on = wanted && ctx?.state === 'running'
+    if (ctx) master.gain.setTargetAtTime(on ? 0.85 : 0, ctx.currentTime, 0.2)
+    return wanted
   },
   // The crowd gets louder as you move up the pitch faster.
   crowd(speed) {

@@ -38,8 +38,9 @@ function MatchClock({ goals }) {
 
 export default function Header({ active }) {
   const [open, setOpen] = useState(false)
-  const [soundOn, setSoundOn] = useState(false)
+  const [soundOn, setSoundOn] = useState(true)
   const [goals, setGoals] = useState(0)
+  useEffect(() => sound.start(), [])
   useEffect(() => {
     const count = () => setGoals((n) => n + 1)
     window.addEventListener('goal', count)
@@ -90,11 +91,11 @@ export default function Header({ active }) {
           </nav>
           <button
             type="button"
-            aria-pressed={soundOn}
+            data-sound
             onClick={() => setSoundOn(sound.toggle())}
-            className="min-h-11 cursor-pointer font-medium text-sun hover:text-chalk"
+            className="min-h-11 cursor-pointer font-medium whitespace-nowrap text-sun hover:text-chalk"
           >
-            {soundOn ? 'Sound off' : 'Sound on'}
+            {soundOn ? 'Sound: on' : 'Sound: off'}
           </button>
           <button
             type="button"

@@ -148,10 +148,11 @@ const words = (text, [back, ink, edge], border) => (g, w, h) => {
   g.fillStyle = ink
   g.textAlign = 'center'
   g.textBaseline = 'middle'
-  let s = h * 0.66
+  const lines = text.split('\n')
+  let s = (h * (lines.length > 1 ? 0.8 : 0.66)) / lines.length
   do g.font = `700 ${s}px "Saira Variable", sans-serif`
-  while (g.measureText(text).width > w * 0.92 && (s -= 4) > 20)
-  g.fillText(text, w / 2, h * 0.53)
+  while (lines.some((l) => g.measureText(l).width > w * 0.92) && (s -= 4) > 20)
+  lines.forEach((l, i) => g.fillText(l, w / 2, h * 0.53 + (i - (lines.length - 1) / 2) * s * 1.05))
 }
 
 const ROW = 0.95
@@ -160,7 +161,7 @@ const floorAt = (r) => 1.4 + r * RISE
 const BANNER = { w: 9.6, h: 2.3 }
 
 // Adds the people, banners, signs and flags to every stand.
-export function createCrowd(stands, { rows, size, rnd, banners, signs }) {
+export function createCrowd(stands, { rows, size, rnd, banners, signs, small: phone }) {
   const uniforms = { uTime: { value: 0 }, uJoy: { value: 0.1 } }
   const body = person()
   const skinMat = supporterMaterial(uniforms)
@@ -201,11 +202,24 @@ export function createCrowd(stands, { rows, size, rnd, banners, signs }) {
     if (si === 0) {
       // Three tiers that read as one block, centred on the goal view.
       const { big, medium, small } = banners.goal
+      if (phone) {
+        // A tall, narrow block, so every word fits between the edges of a phone.
+        const x = 0.3
+        spots.push(
+          { x, row: 6, text: big.replace(': ', ':\n'), look: headline, w: 10.6, h: 2.3 },
+          { x: x - 2.7, row: 4, text: medium[0], look: detail, w: 5.2, h: 1.1 },
+          { x: x + 2.7, row: 4, text: medium[2], look: detail, w: 5.2, h: 1.1 },
+          { x: x - 2.2, row: 2, text: medium[1], look: styles[3], w: 6.2, h: 1.1 },
+          { x: x + 3.2, row: 2, text: small[0], look: headline, w: 4.2, h: 1.1 },
+          { x, row: 0, text: small[1], look: headline, w: 10.6, h: 1.2 },
+        )
+      } else {
       spots.push({ x: 2.1, row: 4, text: big, look: headline, w: 14.6, h: 2.2 })
       medium.forEach((text, k) => spots.push({ x: 2.1 + (k - 1) * 4.95, row: 2, text, look: k === 1 ? styles[3] : detail, w: 4.7, h: 1.25 }))
       spots.push({ x: -2.55, row: 0, text: small[0], look: headline, w: 5.3, h: 1.05 }, { x: 4.9, row: 0, text: small[1], look: headline, w: 9, h: 1.05 })
+      }
       banners.goalSides.forEach((text, k) => spots.push({ x: [-23, -10.6, 15.6, 27.5][k], row: 2, text, look: styles[k % 4], ...BANNER }))
-      banners.home.slice(0, 5).forEach((text, k) => spots.push({ x: (k - 2) * step, row: 10, text, look: styles[(k + 2) % 4], ...BANNER }))
+      banners.home.slice(0, 5).forEach((text, k) => (phone && k === 2) || spots.push({ x: (k - 2) * step, row: 10, text, look: styles[(k + 2) % 4], ...BANNER }))
     } else {
       for (let k = 0; k < n; k++) spots.push({ x: (k - (n - 1) / 2) * step, row: k % 2 ? 8 : 2, text: list[(k + (si === 3 ? 8 : 0)) % list.length], look: styles[k % 4], ...BANNER })
     }

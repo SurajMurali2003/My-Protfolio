@@ -55,6 +55,7 @@ export function createMatch({ small }) {
   const stadium = createStadium({
     words: boards,
     crowdSize: small ? 2800 : 6000,
+    small,
     banners,
     signs,
   })
@@ -629,15 +630,17 @@ export function createMatch({ small }) {
   // ── Camera ──
   const look = new THREE.Vector3()
   const pointer = { x: 0, y: 0 }
+  let cover = 1
   function moveCamera(camera, size, mouse, dt) {
     const pos = journey.pos
     const i = Math.min(shots.length - 2, Math.floor(pos))
     const t = clamp(pos - i, 0, 1)
     const e = t * t * (3 - 2 * t)
     const air = smooth(t, 0, 0.2) * (1 - smooth(t, 0.8, 1))
-    const p = shots[i]
-    const q = shots[i + 1]
     const portrait = size.width < 900 || size.width / size.height < 1
+    const shotFor = (s) => (portrait && s.phone ? { ...s, ...s.phone } : s)
+    const p = shotFor(shots[i])
+    const q = shotFor(shots[i + 1])
     look.lerpVectors(p.look, q.look, e)
     // Between sections the camera follows the ball.
     a.copy(suraj.holder.position).setY(1).lerp(ball.position, i === 5 && t > FOUL.hit ? 0.03 : 0.35)
@@ -663,13 +666,11 @@ export function createMatch({ small }) {
     const shot = shotT >= 0 ? smooth(shotT, 0.8, 2.1) * (1 - smooth(shotT, SHOT.off, SHOT.jump)) : 0
     d *= 1 - 0.2 * shot
     look.z -= shot * 1.5
-    // On phones the form covers the lower half, so aim lower to keep him in view.
-    if (portrait) look.y -= 1.1 * smooth(pos, 5.8, 6)
     // Move in on the celebration.
     const party = smooth(shotT, SHOT.off, SHOT.jump - 0.1)
-    a.set(-0.9, portrait ? 1.3 : 2.15, SPOT.z + 4.1)
+    a.set(-0.9, portrait ? 2.1 : 2.15, SPOT.z + 4.1)
     look.lerp(a, party * 0.9)
-    d = lerp(d, 9.2 * (portrait ? 1.2 : 1), party)
+    d = lerp(d, 9.2 * (portrait ? 2.15 : 1), party)
     camera.position.set(
       look.x + Math.sin(az) * Math.cos(el) * d,
       Math.max(0.35, look.y + Math.sin(el) * d),
@@ -680,7 +681,9 @@ export function createMatch({ small }) {
     const dir = (s) => (s.side === 'left' ? 1 : -1)
     const { width: w, height: h } = size
     const sx = portrait ? 0 : lerp(dir(sections[i]), dir(sections[i + 1]), e) * 0.22 * (1 - 0.85 * air)
-    const sy = portrait ? 0.23 * (1 - 0.5 * air) : 0
+    // On phones, centre the play in whatever part of the screen the text leaves free (below the header).
+    cover = damp(cover, journey.cover, 6, dt)
+    const sy = !portrait ? 0 : size.width < 900 ? lerp(0.05, 0.45 - journey.split / 2, cover) : 0.23 * (1 - 0.5 * air)
     camera.setViewOffset(w, h, -sx * w, sy * h, w, h)
     return look
   }
